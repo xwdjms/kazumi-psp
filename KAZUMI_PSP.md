@@ -28,6 +28,8 @@ Kazumi PSP 是 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 的一个�
 
 APK 出现在该次 Actions 运行的 Artifacts 中，名称为 `kazumi-psp-<上游版本>-arm64`。本分支不上传 Google Play，也不自动创建 Release 标签，避免误触发上游面向全平台发布的 `release.yaml`。
 
+工作流目前固定使用已经通过实际构建验证的 Flutter `3.50.3`。上游 `pubspec.yaml` 的 `flutter_native_splash` 只用于生成 iOS 启动图（`android: false`）；它的 Android 开发插件会在 Linux 发布构建里被误注册，因此本分支移除了这个不参与 Android 运行时的开发依赖。以后升级 Flutter 或上游调整这些依赖时，需要重新跑一次带 `force_build` 的手动构建验证。
+
 ### 自动构建签名
 
 未配置密钥时，工作流和本机一样使用 Android debug 签名，可直接测试，但 CI 每次新建的 debug 密钥与手机/头显上已安装的本地 debug 签名 APK 不一致，无法覆盖升级。要得到固定签名的自动构建，在本仓库的 **Settings → Secrets and variables → Actions** 添加：
@@ -43,7 +45,7 @@ APK 出现在该次 Actions 运行的 Artifacts 中，名称为 `kazumi-psp-<上
 
 ## 本地构建
 
-需要 Flutter `>=3.50.3`、Android SDK 和 JDK 21：
+已验证工具链为 Flutter `3.50.3`、Android SDK 和 JDK 21：
 
 ```powershell
 flutter pub get
