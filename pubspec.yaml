@@ -114,7 +114,9 @@ dev_dependencies:
   mobx_codegen: ^2.7.5
   hive_ce_generator: ^1.10.0
   flutter_launcher_icons: ^0.14.3
-  flutter_native_splash: ^2.4.3
+  # flutter_native_splash is intentionally not listed: upstream only uses it
+  # to generate iOS splash assets (android: false below), while its Android
+  # dev plugin can leak into release registrants on Linux CI builds.
   msix: ^3.16.12
 
 flutter_launcher_icons:
