@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Kazumi"
+        android:label="kazumi-psp"
         android:name="${applicationName}"
         android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true"
@@ -9,6 +9,13 @@
              android:name="io.flutter.embedding.android.EnableImpeller"
              android:value="false" 
         />
+        <!-- PICO Spatial: present this 2D Flutter app as an expanded tablet panel. -->
+        <meta-data android:name="pico.spatial.isspatial" android:value="1" />
+        <meta-data android:name="pico.spatial.sdk_version_string" android:value="6.3.4" />
+        <meta-data android:name="pico.spatial.sdk_version_major" android:value="6" />
+        <meta-data android:name="pico.spatial.sdk_version_minor" android:value="3" />
+        <meta-data android:name="pico.spatial.sdk_version_patch" android:value="4" />
+        <meta-data android:name="pico.spatial.windowcontainer.id" android:value="Kazumi" />
         <!-- singleTask: links from other apps must not start a second activity
              on the shared audio_service engine. -->
         <activity
@@ -17,6 +24,7 @@
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
+            android:screenOrientation="landscape"
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
@@ -33,9 +41,24 @@
               android:name="flutter_deeplinking_enabled"
               android:value="false"
               />
+            <layout android:defaultHeight="900dip"
+                    android:defaultWidth="1536dip"
+                    android:gravity="center"
+                    android:minHeight="360dip"
+                    android:minWidth="640dip" />
+            <meta-data android:name="pico.spatial.windowcontainer.id" android:value="Kazumi" />
+            <meta-data android:name="pico.spatial.windowcontainer.style" android:value="1" />
+            <meta-data android:name="pico.spatial.windowcontainer.defaultsize" android:value="1536x900" />
+            <meta-data android:name="pico.spatial.windowcontainer.defaultsize.unit" android:value="dp" />
+            <meta-data android:name="pico.spatial.windowcontainer.resizetype" android:value="2" />
+            <meta-data android:name="pico.spatial.windowcontainer.resizerestriction" android:value="0" />
+            <meta-data android:name="pico.spatial.windowcontainer.worldscaletype" android:value="1" />
+            <meta-data android:name="pico.spatial.windowcontainer.captionbar" android:value="0" />
+            <meta-data android:name="pico.spatial.windowcontainer.materialbackground" android:value="1" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="com.oculus.intent.category.2D"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -98,6 +121,26 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:mimeType="video/*"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+            <data android:mimeType="video/*"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:mimeType="*/*"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT"/>
+            <data android:mimeType="*/*"/>
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService"/>
         </intent>
     </queries>
 </manifest>

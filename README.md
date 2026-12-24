@@ -2,6 +2,8 @@
 
 <h1>Kazumi</h1>
 
+> **Kazumi PSP 分支**：本仓库是基于上游 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 的个人定制分支，面向 PICO 空间环境的平板展开布局与外部播放器直启。上游版本、改动范围、构建及自动跟随上游更新的方法见 [KAZUMI_PSP.md](KAZUMI_PSP.md)。本分支同样按 GPL-3.0 授权，上游原有的美术及字体授权说明继续适用。
+
 <img src="assets/images/logo/logo_rounded.png" width=200></img>
 
 <a href="https://t.me/kazumi_app"><img src="https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white"></img></a>

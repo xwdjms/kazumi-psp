@@ -1,0 +1,130 @@
+name: Kazumi PSP - follow upstream
+
+on:
+  schedule:
+    # Daily at 03:17 UTC (11:17 Beijing time).
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: "Rebuild even if the latest upstream tag is already merged"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kazumi-psp-upstream
+  cancel-in-progress: false
+
+jobs:
+  follow-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the Kazumi PSP branch
+        uses: actions/checkout@v4
+        with:
+          ref: kazumi-psp
+          fetch-depth: 0
+
+      - name: Merge the latest upstream stable tag
+        id: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/Predidit/Kazumi.git
+          git fetch --force --tags upstream "+refs/heads/main:refs/remotes/upstream/main"
+
+          latest="$(git tag --list | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+          if [ -z "$latest" ]; then
+            echo "No upstream release tag found" >&2
+            exit 1
+          fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+          if git merge-base --is-ancestor "refs/tags/$latest" HEAD; then
+            echo "Upstream $latest is already merged into kazumi-psp"
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Merging upstream Kazumi $latest into kazumi-psp"
+          if ! git merge --no-edit -m "chore: merge upstream Kazumi $latest into kazumi-psp" "refs/tags/$latest"; then
+            echo "::error::Upstream $latest conflicts with Kazumi PSP changes. Resolve locally; nothing was pushed."
+            git merge --abort || true
+            exit 1
+          fi
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 21
+        if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Flutter stable
+        if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare optional release keystore
+        if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kazumi-psp-release.keystore"
+            echo "Using configured release keystore"
+          else
+            echo "No release keystore secret configured; Gradle will use its debug fallback"
+          fi
+
+      - name: Get Flutter dependencies
+        if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
+        run: flutter pub get
+
+      - name: Build Kazumi PSP arm64 release
+        if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
+        shell: bash
+        env:
+          KAZUMI_PSP_KEYSTORE: ${{ runner.temp }}/kazumi-psp-release.keystore
+          KAZUMI_PSP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KAZUMI_PSP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KAZUMI_PSP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: flutter build apk --release --target-platform android-arm64 --no-pub
+
+      - name: Name the APK
+        if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n 1)"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/kazumi-psp-${version}-arm64.apk"
+          sha256sum dist/*.apk > dist/SHA256SUMS.txt
+          cat dist/SHA256SUMS.txt
+          echo "artifact_version=${version}" >> "$GITHUB_ENV"
+
+      - name: Upload the APK
+        if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: kazumi-psp-${{ steps.upstream.outputs.latest }}-arm64
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Push the verified upstream merge
+        if: steps.upstream.outputs.updated == 'true'
+        shell: bash
+        run: git push origin HEAD:kazumi-psp
