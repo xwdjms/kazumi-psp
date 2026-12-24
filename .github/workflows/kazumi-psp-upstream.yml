@@ -71,7 +71,11 @@ jobs:
         if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          # Pin the toolchain that is validated with upstream 2.5.1. Flutter
+          # 3.50.4 generates a splash-plugin registration that its Android
+          # build does not compile. Raise this pin when upstream verifies a
+          # newer SDK.
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Prepare optional release keystore
