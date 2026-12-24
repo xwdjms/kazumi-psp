@@ -59,6 +59,7 @@ jobs:
             exit 1
           fi
           echo "updated=true" >> "$GITHUB_OUTPUT"
+          echo "merge_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 21
         if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
@@ -67,7 +68,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Flutter stable
+      - name: Set up Flutter 3.50.3
         if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
         uses: subosito/flutter-action@v2
         with:
@@ -111,7 +112,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n 1)"
+          raw_version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n 1)"
+          version="${raw_version%%+*}"
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/kazumi-psp-${version}-arm64.apk"
           sha256sum dist/*.apk > dist/SHA256SUMS.txt
@@ -132,3 +134,22 @@ jobs:
         if: steps.upstream.outputs.updated == 'true'
         shell: bash
         run: git push origin HEAD:kazumi-psp
+
+      - name: Publish GitHub Release
+        if: steps.upstream.outputs.updated == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest="${{ steps.upstream.outputs.latest }}"
+          tag="v${latest}-psp.1"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists; refusing to overwrite it"
+            exit 1
+          fi
+          gh release create "$tag" dist/*.apk dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "${{ steps.upstream.outputs.merge_sha }}" \
+            --title "kazumi-psp ${latest}" \
+            --notes "基于上游 Kazumi ${latest} 自动同步构建的 PICO 平板展开版。包含详情页直接选源选集并调用外部播放器的改动，默认使用 PICO 系统播放器。安装包面向 Android arm64；校验值见 SHA256SUMS.txt。对应源码为本仓库 kazumi-psp 分支的合并提交。"

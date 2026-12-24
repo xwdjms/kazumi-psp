@@ -1,214 +1,121 @@
-<div align=center>
+# kazumi-psp
 
-<h1>Kazumi</h1>
+**面向 PICO 空间窗口的 Kazumi 定制版：平板级展开视角，在番剧详情页选好播放源和集数后，直接交给外部播放器。**
 
-> **Kazumi PSP 分支**：本仓库是基于上游 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 的个人定制分支，面向 PICO 空间环境的平板展开布局与外部播放器直启。上游版本、改动范围、构建及自动跟随上游更新的方法见 [KAZUMI_PSP.md](KAZUMI_PSP.md)。本分支同样按 GPL-3.0 授权，上游原有的美术及字体授权说明继续适用。
+[![Release](https://img.shields.io/github/v/release/xwdjms/kazumi-psp?include_prereleases&label=release)](https://github.com/xwdjms/kazumi-psp/releases/latest)
+![Platform](https://img.shields.io/badge/platform-PICO%20%2F%20Android%20arm64-5B8FF9)
+![Upstream](https://img.shields.io/badge/upstream-Kazumi%202.5.1-6f42c1)
+![License](https://img.shields.io/badge/license-GPL--3.0-green)
 
-<img src="assets/images/logo/logo_rounded.png" width=200></img>
+> 这是个人维护的非官方分支，基于 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 的稳定版 `2.5.1`。不是上游官方版本，也不代表上游作者。
 
-<a href="https://t.me/kazumi_app"><img src="https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white"></img></a>
+## 为什么改这个分支
 
-<img src="https://img.shields.io/badge/Flutter-03A9F4?style=for-the-badge&logo=flutter&logoColor=white"></img>
-<img src="https://img.shields.io/badge/Dart-00B4AB?style=for-the-badge&logo=Dart&logoColor=white"></img>
+上游版本在 PICO 的空间窗口里以偏手机竖屏的方式排版，页面显得窄而局促；想外播时，还得先进入软件自己的播放页，再在右下角找集数，操作顺序不适合 PICO 外播。
 
-<a href="https://trendshift.io/repositories/11432"><img src="https://trendshift.io/api/badge/trendshift/repositories/11432/yearly?language=Dart"></img></a>
-<a href="https://hellogithub.com/repository/Predidit/Kazumi" target="_blank"><img src="https://abroad.hellogithub.com/v1/widgets/recommend.svg?rid=68d824ea55ee4b07aba6fe1dd61ac939&claim_uid=J9Qu6aDd8LT1nU0"/></img></a>
+`kazumi-psp` 只围绕两件事做改造：**把界面真正展开成平板视角**，以及**让选集到外播少走两步**。
 
-<p>使用 Flutter 开发的基于自定义规则的番剧采集与在线观看程序。使用最多五行基于 <code>Xpath</code> 语法的选择器构建自己的规则。支持规则导入与规则分享。支持基于 <code>Anime4K</code> 的实时超分辨率。绝赞开发中 (～￣▽￣)～</p>
-</div>
+## 这个版本有什么不同
 
-## 支持平台
+### 平板展开视角
 
-- Android 10 及以上
-- Windows 10 及以上
-- MacOS 10.15 及以上
-- Linux (实验性)
-- iOS 13 及以上 (需要 [侧载](https://kazumi.app/docs/misc/how-to-install-in-ios))
-- HarmonyOS 5.0 及以上 (位于 [分支仓库](https://github.com/ErBWs/Kazumi/releases/latest)，需要 [侧载](https://kazumi.app/docs/misc/how-to-install-in-ohos))
-- Web 浏览器 (位于 [分支仓库](https://github.com/0Chencc/KazumiWeb/releases/latest)，需要在 Windows / Linux / MacOS 电脑或通过 Docker 运行服务端，同一局域网内的设备通过浏览器访问)
+- 为 PICO Spatial 声明平板式窗口：默认 `1536 × 900 dp`，支持调整大小并使用横屏宽屏布局。
+- PICO 真机验证：窗口映射到 `3072 × 1800`，`320 dpi`，完整配置 `sw900dp / w1536dp / h900dp`。
+- 不再把内容挤在手机宽度的竖向卡片里，列表、详情和外播选择区有更充裕的横向空间。
 
-## 屏幕截图
+### 详情页直接选源、选集、外播
 
-<table>
-  <tr>
-    <td><img alt="homepage" src="static/screenshot/img_1.png"></td>
-    <td><img alt="timetable" src="static/screenshot/img_2.png"></td>
-    <td><img alt="details" src="static/screenshot/img_3.png"></td>
-  <tr>
-  <tr>
-    <td><img alt="selection-page" src="static/screenshot/img_4.png"></td>
-    <td><img alt="rules-mange" src="static/screenshot/img_5.png"></td>
-    <td><img alt="rules-edit" src="static/screenshot/img_6.png"></td>
-  <tr>
-</table>
+原来的流程：
 
-## 功能 / 开发计划
+> 点右下角开始播放 → 进入内置播放页 → 解析并开始播放 → 在右下角选择第几集或换源 → 再唤起外部播放器。
 
-- [X]  规则编辑器
-- [X]  番剧目录
-- [X]  番剧搜索
-- [X]  番剧时间表
-- [X]  番剧字幕
-- [X]  分集播放
-- [X]  视频播放器
-- [X]  多视频源支持
-- [X]  规则分享
-- [X]  硬件加速
-- [X]  高刷适配
-- [X]  追番列表
-- [X]  番剧弹幕
-- [X]  在线更新
-- [X]  历史记录
-- [X]  倍速播放
-- [X]  配色方案
-- [X]  跨设备同步
-- [X]  无线投屏 (DLNA)
-- [X]  外部播放器播放
-- [X]  超分辨率
-- [X]  一起看
-- [X]  番剧下载
-- [ ]  番剧更新提醒
-- [ ]  还有更多 (/・ω・＼)
+现在：
 
-## 下载
+1. 打开番剧详情页。
+2. 直接选择播放源和具体集数。
+3. 解析到视频地址后直接调用外部播放器，**不进入内置播放页，也不先在内置播放器里播放一遍**。
 
-通过本页面 [Releases](https://github.com/Predidit/Kazumi/releases/latest) 选项卡下载：
+相关实现位于 `lib/pages/info/external_episode_sheet.dart`、`lib/services/player/ext_external_player.dart` 和 `android/app/src/main/kotlin/com/example/kazumi/MainActivity.kt`。
 
-<a href="https://github.com/Predidit/Kazumi/releases">
-  <img src="static/svg/get_it_on_github.svg" alt="Get it on Github" width="200"/>
-</a>
+### 默认交给 PICO 系统播放器
 
-### Android
+- 默认外部播放器为 `com.picoxr.videoplayer`，在 PICO 上点选集后优先直接交给系统播放器。
+- 仍可在外播面板选择其他已安装播放器，或使用“每次询问”模式。
+- 外部播放器能否处理某个源，仍取决于解析出的视频地址、格式以及播放器自身能力；失败时可以换源或换播放器再试。
 
-<a href="https://f-droid.org/packages/com.predidit.kazumi">
-  <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-zh-hans.svg"
-  alt="Get it on F-Droid" width="200">
-</a>
+### 独立的应用身份
 
-### GNU/Linux
+- 显示名称：`kazumi-psp`
+- 包名：`com.predidit.kazumi.ext`
+- 可以和官方 Kazumi 同时安装；数据由各自的包名隔离。
 
-<a href="https://flathub.org/apps/io.github.Predidit.Kazumi">
-  <img src="https://flathub.org/api/badge?svg&locale=zh-Hans" alt="Get it on Flathub" width="175"/>
-</a>
+## 下载与安装
 
-#### Arch Linux
+请到本仓库的 [Releases](https://github.com/xwdjms/kazumi-psp/releases/latest) 下载，不要使用上游项目的安装包。
 
-可以从 [AUR](http://aur.archlinux.org) 安装。
+当前正式版：**`v2.5.1-psp.1`**
 
-##### AUR
+- `kazumi-psp-2.5.1-arm64.apk`：面向 PICO / Android arm64 的安装包。
+- `SHA256SUMS.txt`：APK 的 SHA-256 校验值。
 
-```bash
-[yay/paru] -S kazumi # 从源码构建
-[yay/paru] -S kazumi-bin # 二进制包
+```powershell
+adb install -r kazumi-psp-2.5.1-arm64.apk
 ```
 
-## 贡献
+也可以把 APK 传到 PICO 内直接打开安装。
 
-欢迎向我们的 [规则仓库](https://github.com/Predidit/KazumiRules) 提交您的自定义规则。您可以自由选择是否在规则中留下您的ID。详细的规则编写教程可以参考 [规则开发文档](https://kazumi.app/docs/rules/develop-rules)
+**签名说明：**首版由 GitHub Actions 使用仓库配置的固定签名密钥构建，与已在本机 PICO 真机验证的测试版签名一致，可直接覆盖升级该测试版。它属于个人侧载版本，不是应用商店发布签名。若之前装的是其他密钥签名的重打包版本，需要先卸载旧版；卸载前请先备份需要的规则或数据。
 
-## Q&A
+## 怎么用
 
-<details>
-<summary>使用者 Q&A</summary>
+1. 安装并打开 `kazumi-psp`，按提示完成首次使用确认。
+2. 像平时一样浏览或搜索番剧，进入番剧详情页。
+3. 在详情页展开外播区域，先选播放源，再直接点想看的集数。
+4. 解析完成后会直接唤起 PICO 系统播放器（或你在外播设置里指定的播放器）。
+5. 某个源没有结果或播放器打不开时，换一个源或更换外部播放器。
 
-#### Q: 为什么少数番剧中有广告？
+## 自动跟随上游更新
 
-A: 本项目未插入任何广告。广告来自视频源, 请不要相信广告中的任何内容, 并尽量选择没有广告的视频源观看。
+工作流：[`.github/workflows/kazumi-psp-upstream.yml`](.github/workflows/kazumi-psp-upstream.yml)
 
-#### Q: 为什么我启用超分辨率功能后播放卡顿？
+- **检查时间：**每天北京时间约 `11:17`；也可在 Actions 页面手动运行。
+- **更新依据：**只追 `Predidit/Kazumi` 的纯数字稳定版本标签，按版本号取最新，例如 `2.5.1`。
+- **更新方式：**把新稳定标签合并进本仓库 `kazumi-psp` 分支，原来的 `kazumi-psp` 改造提交保持在这条历史上。
+- **冲突处理：**上游改动与定制改动冲突时，工作流直接失败并放弃本次合并，不覆盖、不强推、不发布半成品。
+- **构建与发布：**合并成功后使用固定并实测过的 Flutter `3.50.3` 构建 arm64 APK。只有构建和校验都通过，才推送合并后的分支，并在 Actions Artifacts 以及本仓库 Releases 中发布新版本。
+- **Release 命名：**后续自动发布使用 `v<上游版本>-psp.1`；手动 `force_build` 只用于验证构建并上传 Artifacts，不会重复创建 Release。
+- **不会做什么：**本仓库不运行上游的多平台发布流水线，不推送上游仓库，也不创建上游那种全平台 Release。
 
-A: 超分辨率功能对 GPU 性能要求较高, 如果没有在高性能独立显卡上运行 Kazumi, 尽量选择效率档而非质量档。对低分辨率视频源而非高分辨率视频源使用超分也可以降低性能消耗。
+### 构建签名
 
-#### Q: 为什么播放视频时内存占用较高？
+仓库 Actions 已使用固定签名密钥。工作流同样支持以下 Secrets 以重建或轮换签名：
 
-A: 本程序在视频播放时, 会尽可能多地缓存视频到内存, 以提供较好的观看体验。如果您的内存较为紧张, 可以在播放设置选项卡启用低内存模式, 这将限制缓存。
+| Secret | 用途 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | keystore 文件单行 Base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore 密码 |
+| `ANDROID_KEY_ALIAS` | 密钥别名 |
+| `ANDROID_KEY_PASSWORD` | 密钥密码 |
 
-#### Q: 为什么少数番剧无法通过外部播放器观看？
+更换签名密钥后，已安装旧签名的设备需要卸载重装一次。
 
-A: 部分视频源的番剧使用了反盗链措施, 这可以被 Kazumi 解决, 但无法被外部播放器解决。
+## 从源码构建
 
-#### Q: 为什么下载的 Linux 版本缺少图标和托盘功能？
+已验证环境：Flutter `3.50.3`、JDK 21、Android SDK。
 
-A: 使用 .deb 版本进行安装, tar.gz 版本仅为方便二次打包, 这一格式先天缺乏图标和托盘功能支持。
+```powershell
+git clone --branch kazumi-psp https://github.com/xwdjms/kazumi-psp.git
+cd kazumi-psp
+flutter pub get
+flutter build apk --release --target-platform android-arm64 --no-pub
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
 
-</details>
+构建时可通过环境变量 `KAZUMI_PSP_KEYSTORE`、`KAZUMI_PSP_KEYSTORE_PASSWORD`、`KAZUMI_PSP_KEY_ALIAS`、`KAZUMI_PSP_KEY_PASSWORD` 指定签名；未指定时 `android/app/build.gradle` 回退到本机调试签名。
 
-<details>
-<summary>规则编写者 Q&A</summary>
+## 许可证与来源
 
-#### Q: 为什么我的自定义规则无法实现检索？
-
-A: 目前我们对 `Xpath` 语法的支持并不完整, 我们目前只支持以 `//` 开头的选择器。建议参照我们给出的示例规则构建自定义规则。
-
-#### Q: 为什么我的自定义规则可以实现检索, 但不能实现观看？
-
-A: 尝试关闭自定义规则的使用内置播放器选项, 这将尝试使用 `webview` 进行播放, 提高兼容性。但在内置播放器可用时, 建议启用内置播放器, 以获得更加流畅并带有弹幕的观看体验。
-
-</details>
-
-<details>
-<summary>开发者 Q&A</summary>
-
-#### Q: 我在尝试自行编译该项目, 但编译没有成功。
-
-A: 本项目编译需要良好的网络环境, 除了由 Google 托管的 Flutter 相关依赖外, 本项目同样依赖托管在 MavenCentral/Github/SourceForge 上的资源。如果您位于中国大陆, 可能需要设置恰当的镜像地址。
-
-</details>
-
-## 开发
-
-欢迎您提交 PR！在开始之前, 请阅读 [贡献指引](static/doc/CONTRIBUTING.md) 以了解我们对 PR 和 AI 参与辅助开发的规定。
-
-## 美术资源
-
-本项目图标来自 [Yuquanaaa](https://www.pixiv.net/users/66219277) 发表在 [Pixiv](https://www.pixiv.net/artworks/116666979) 上的作品。
-
-此图标由其原作者 [Yuquanaaa](https://www.pixiv.net/users/66219277) 拥有版权。我们已获得原作者的授权和许可, 可以在本项目中使用这一图标。这一图标不是自由使用的, 未经原作者明确授权, 任何人不得擅自使用、复制、修改或分发这一图标。
-
-本项目内嵌字体为 [Mi Sans](https://hyperos.mi.com/font/zh/details/sc/) 字体, 由 [Xiaomi](https://www.mi.com/index.html) 开发和拥有版权。
-
-## 免责声明
-
-本项目基于 GNU 通用公共许可证第 3 版（GPL-3.0）授权。我们不对其适用性、可靠性或准确性作出任何明示或暗示的保证。在法律允许的最大范围内, 作者和贡献者不承担任何因使用本软件而产生的直接、间接、偶然、特殊或后果性的损害赔偿责任。
-
-使用本项目需遵守所在地法律法规, 不得进行任何侵犯第三方知识产权的行为。因使用本项目而产生的数据和缓存应在24小时内清除, 超出 24 小时的使用需获得相关权利人的授权。
-
-## 隐私政策
-
-我们不收集任何用户数据, 不使用任何遥测组件。
-
-## 代码签名策略
-
-提交者: [贡献者](https://github.com/Predidit/Kazumi/graphs/contributors)
-审阅者: [所有者](https://github.com/Predidit)
-
-## 赞助
-
-
-| ![signpath](https://signpath.org/assets/favicon-50x50.png)                                                                                                                      | Free code signing on Windows provided by[SignPath.io](https://about.signpath.io/), certficate by [SignPath Foundation](https://signpath.org/) |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="https://kilo.ai/favicon/favicon.svg" width="50">                                                                                                                      | **Automatic PR review provided by [Kilo Code](https://kilo.ai/), sponsored by the [Kilo OSS Program](https://kilo.ai/oss)**                   |
-| <a href="https://m.do.co/c/0062035db3e4"><img src="https://opensource.nyc3.cdn.digitaloceanspaces.com/attribution/assets/SVG/DO_Logo_icon_blue.svg" width="50" height="50"></a> | **Cloud infrastructure is supported by [DigitalOcean](https://m.do.co/c/0062035db3e4)**                                                       |
-| <a href="https://fyrastack.com"><img src="https://fyrastack.com/logo.svg" width="50" height="50"></a>                                                                           | **Virtual machines provided by [Fyra Stack](https://fyrastack.com/)**                        |
-
-## 致谢
-
-特别感谢 [XpathSelector](https://github.com/simonkimi/xpath_selector) 这个优秀的项目是本项目的基石。
-
-特别感谢 [弹弹play](https://www.dandanplay.com/) 本项目使用了 弹弹play开放平台 以提供弹幕交互。
-
-特别感谢 [Bangumi](https://bangumi.tv/) 本项目使用了 Bangumi 开放 API 以提供番剧元数据。
-
-特别感谢 [Anime4K](https://github.com/bloc97/Anime4K) 本项目使用 Anime4K 进行实时超分。
-
-特别感谢 [SyncPlay](https://github.com/Syncplay/syncplay) 本项目使用 SyncPlay 协议并通过 SyncPlay 公共服务器实现一起看功能。
-
-特别感谢 [所有贡献者](https://github.com/Predidit/Kazumi/graphs/contributors) 本项目因为你们变得更好。
-
-特别感谢 [trace.moe](https://trace.moe) 本项目使用了 trace.moe 提供的图片识别番剧功能。
-
-感谢 [media-kit](https://github.com/media-kit/media-kit) 本项目跨平台媒体播放能力来自 media-kit。
-
-感谢 [avbuild](https://github.com/wang-bin/avbuild) 本项目使用了来自 avbuild 的树外补丁实现非标准视频流播放。
-
-感谢 [hive](https://github.com/isar/hive) 本项目持久化储存能力来自 hive。
+- 上游代码及本分支修改均按 **GNU GPL v3.0** 发布，完整条款见根目录 [`LICENSE`](LICENSE)，上游来源为 [Predidit/Kazumi](https://github.com/Predidit/Kazumi)。
+- 分发本分支的 APK 或修改版时，请同时提供对应源码、保留许可证和版权声明，并说明已做修改。
+- 上游美术资源：应用图标原作者为 [Yuquanaaa](https://www.pixiv.net/users/66219277)，上游声明该图标仅获授权在原项目中使用，不属于可自由再分发的素材；内嵌 Mi Sans 字体由 Xiaomi 开发并拥有版权。公开分发衍生版本前请自行确认素材授权或替换。
+- 本项目不收集用户数据，也不包含遥测；实际使用请遵守所在地法律法规及内容来源的使用条款。

@@ -26,9 +26,9 @@ Kazumi PSP 是 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 的一个�
 3. 否则把上游标签合并进 `kazumi-psp` 分支；出现冲突则失败并保留远端原状。
 4. 在合并结果上运行 `flutter pub get` 并构建 arm64 release APK；构建成功才推送合并结果并上传 APK artifact。
 
-APK 出现在该次 Actions 运行的 Artifacts 中，名称为 `kazumi-psp-<上游版本>-arm64`。本分支不上传 Google Play，也不自动创建 Release 标签，避免误触发上游面向全平台发布的 `release.yaml`。
+APK 同时出现在该次 Actions 运行的 Artifacts（`kazumi-psp-<上游版本>-arm64`）和本仓库 Releases（`v<上游版本>-psp.1`）中。只有确实合并了新上游稳定标签的运行才会发布 Release；手动 `force_build` 仅验证构建。上游继承的多平台发布工作流已在本仓库禁用。
 
-工作流目前固定使用已经通过实际构建验证的 Flutter `3.50.3`。上游 `pubspec.yaml` 的 `flutter_native_splash` 只用于生成 iOS 启动图（`android: false`）；它的 Android 开发插件会在 Linux 发布构建里被误注册，因此本分支移除了这个不参与 Android 运行时的开发依赖。以后升级 Flutter 或上游调整这些依赖时，需要重新跑一次带 `force_build` 的手动构建验证。
+工作流目前固定使用已经通过实际构建验证的 Flutter `3.50.3`。上游 `pubspec.yaml` 的 `flutter_native_splash` 在本分支的 Android 构建中不参与运行时，但它的开发插件会在 CI 发布构建里被误注册，因此本分支移除了这个开发依赖。以后升级 Flutter 或上游调整这些依赖时，需要重新跑一次带 `force_build` 的手动构建验证。
 
 ### 自动构建签名
 
