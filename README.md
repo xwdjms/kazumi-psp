@@ -53,7 +53,7 @@
 
 请到本仓库的 [Releases](https://github.com/xwdjms/kazumi-psp/releases/latest) 下载，不要使用上游项目的安装包。
 
-当前正式版：**`v2.5.1-psp.1`**
+当前正式版：**`v2.5.1-psp.2`**
 
 - `kazumi-psp-2.5.1-arm64.apk`：面向 PICO / Android arm64 的安装包。
 - `SHA256SUMS.txt`：APK 的 SHA-256 校验值。
@@ -74,6 +74,13 @@ adb install -r kazumi-psp-2.5.1-arm64.apk
 4. 解析完成后会直接唤起 PICO 系统播放器（或你在外播设置里指定的播放器）。
 5. 某个源没有结果或播放器打不开时，换一个源或更换外部播放器。
 
+### 应用内检查更新
+
+- 内置更新检查直接读取本仓库的 GitHub Releases `latest` 接口，**不再查询上游 Kazumi 的更新接口或镜像后端**。
+- 能识别 `v2.5.1-psp.2` 这类 PSP 版本标签，并只选择本仓库发布页里的 APK 资产。
+- 下载时使用 GitHub Release 提供的 SHA-256 摘要校验安装包，校验通过后才交给系统安装器；签名与已安装版本一致时可以覆盖升级。
+- 旧版 `v2.5.1-psp.1` 的内置更新仍指向上游，需手动安装一次 `v2.5.1-psp.2`；之后即可在本仓库内检查并接收后续更新。
+
 ## 自动跟随上游更新
 
 工作流：[`.github/workflows/kazumi-psp-upstream.yml`](.github/workflows/kazumi-psp-upstream.yml)
@@ -83,7 +90,7 @@ adb install -r kazumi-psp-2.5.1-arm64.apk
 - **更新方式：**把新稳定标签合并进本仓库 `kazumi-psp` 分支，原来的 `kazumi-psp` 改造提交保持在这条历史上。
 - **冲突处理：**上游改动与定制改动冲突时，工作流直接失败并放弃本次合并，不覆盖、不强推、不发布半成品。
 - **构建与发布：**合并成功后使用固定并实测过的 Flutter `3.50.3` 构建 arm64 APK。只有构建和校验都通过，才推送合并后的分支，并在 Actions Artifacts 以及本仓库 Releases 中发布新版本。
-- **Release 命名：**后续自动发布使用 `v<上游版本>-psp.1`；手动 `force_build` 只用于验证构建并上传 Artifacts，不会重复创建 Release。
+- **Release 命名：**后续新上游版本自动发布使用 `v<上游版本>-psp.1`；同一上游版本的修复版递增为 `-psp.2`、`-psp.3`。手动 `force_build` 只用于验证构建并上传 Artifacts，不会重复创建 Release。
 - **不会做什么：**本仓库不运行上游的多平台发布流水线，不推送上游仓库，也不创建上游那种全平台 Release。
 
 ### 构建签名

@@ -105,7 +105,7 @@ jobs:
           KAZUMI_PSP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KAZUMI_PSP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KAZUMI_PSP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: flutter build apk --release --target-platform android-arm64 --no-pub
+        run: flutter build apk --release --target-platform android-arm64 --no-pub --dart-define=FORK_REVISION=1
 
       - name: Name the APK
         if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true

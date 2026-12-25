@@ -9,10 +9,17 @@ import 'package:kazumi/utils/crypto.dart';
 
 String getUpdateDownloadUrlFromAsset(
     Map<String, dynamic>? asset, UpdateDownloadSource source) {
-  final url = asset?[switch (source) {
+  final key = switch (source) {
     UpdateDownloadSource.mirror => 'mirror_download_url',
     UpdateDownloadSource.github => 'browser_download_url',
-  }];
+  };
+  var url = asset?[key];
+  // This fork publishes GitHub Releases only; no third-party mirror metadata.
+  // Keep the mirror option usable by falling back to the release asset itself.
+  if ((url is! String || url.trim().isEmpty) &&
+      key != 'browser_download_url') {
+    url = asset?['browser_download_url'];
+  }
   return url is String ? url.trim() : '';
 }
 

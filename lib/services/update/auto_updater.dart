@@ -102,7 +102,7 @@ List<String> getUpdateFilePatterns(InstallationType installationType) {
     case InstallationType.macosDmg:
       return ['macos', '.dmg'];
     case InstallationType.androidApk:
-      return ['android', '.apk'];
+      return ['.apk'];
     case InstallationType.linuxDeb:
     case InstallationType.linuxTar:
     case InstallationType.ios:
@@ -146,7 +146,8 @@ class AutoUpdater {
       final remoteVersion = data['tag_name'] as String;
       final currentVersion = ApiEndpoints.version;
 
-      if (needUpdate(currentVersion, remoteVersion)) {
+      if (needAppUpdate(currentVersion, remoteVersion,
+          localForkRevision: ApiEndpoints.forkRevision)) {
         final availableTypes = _detectAvailableInstallationTypes();
 
         return UpdateInfo(
@@ -169,7 +170,7 @@ class AutoUpdater {
   }
 
   Future<Map<String, dynamic>> _latestRelease() async {
-    final raw = await _downloadClient.getPlain(ApiEndpoints.latestAppMirror);
+    final raw = await _downloadClient.getPlain(ApiEndpoints.latestApp);
     final data = json.decode(raw);
     if (data is! Map) {
       throw Exception('Invalid update response');

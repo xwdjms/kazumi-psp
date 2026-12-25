@@ -29,14 +29,15 @@ class ApiEndpoints {
 
   /// 在线升级
   static const String latestApp =
-      'https://api.github.com/repos/Predidit/Kazumi/releases/latest';
+      'https://api.github.com/repos/xwdjms/kazumi-psp/releases/latest';
+
+  /// 当前 PSP 构建对应的本仓库 Release 修订号。
+  /// CI 发布新的上游版本时可使用 --dart-define=FORK_REVISION=1。
+  static const int forkRevision =
+      int.fromEnvironment('FORK_REVISION', defaultValue: 2);
 
   /// Bangumi 镜像测试后端
   static const String bangumiMirrorDomain = 'https://api.kazumi.fyi';
-
-  /// Kazumi 镜像后端应用更新
-  static const String latestAppMirror =
-      '$bangumiMirrorDomain/kazumi/v1/app/latest';
 
   /// 弹弹官网
   static const String dandanIndex = 'https://www.dandanplay.com/';
