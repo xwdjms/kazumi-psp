@@ -34,7 +34,7 @@ class ApiEndpoints {
   /// 当前 PSP 构建对应的本仓库 Release 修订号。
   /// CI 发布新的上游版本时可使用 --dart-define=FORK_REVISION=1。
   static const int forkRevision =
-      int.fromEnvironment('FORK_REVISION', defaultValue: 2);
+      int.fromEnvironment('FORK_REVISION', defaultValue: 3);
 
   /// Bangumi 镜像测试后端
   static const String bangumiMirrorDomain = 'https://api.kazumi.fyi';

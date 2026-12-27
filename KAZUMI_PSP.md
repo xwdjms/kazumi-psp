@@ -14,6 +14,7 @@ Kazumi PSP 是 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 的一个�
 2. **详情页直接外播**：在番剧详情页即可选择播放源和集数，解析到视频直链后直接交给外部播放器；无需先打开内置播放页。核心代码位于 `lib/pages/info/external_episode_sheet.dart`、`lib/services/player/ext_external_player.dart` 和 `android/app/src/main/kotlin/com/example/kazumi/MainActivity.kt`。
 3. **默认使用 PICO 系统播放器**：默认目标为 `com.picoxr.videoplayer`，不再内置 AoLei 包名或优先逻辑；仍可在外播面板选择其他已安装播放器，或每次弹出系统选择器。
 4. **独立安装身份**：应用显示名为 `kazumi-psp`，`applicationId` 为 `com.predidit.kazumi.ext`，可以和官方 Kazumi 同时安装。
+5. **搜索网络回退**：本分支不携带上游私有的 Bangumi 镜像签名密钥；镜像模式下遇到需要签名的搜索请求时改走官方 API 的 ECH 通道，其它镜像加速路径保持不变。
 
 ## 自动跟随上游更新
 
@@ -26,11 +27,11 @@ Kazumi PSP 是 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 的一个�
 3. 否则把上游标签合并进 `kazumi-psp` 分支；出现冲突则失败并保留远端原状。
 4. 在合并结果上运行 `flutter pub get` 并构建 arm64 release APK；构建成功才推送合并结果并上传 APK artifact。
 
-APK 同时出现在该次 Actions 运行的 Artifacts（`kazumi-psp-<上游版本>-arm64`）和本仓库 Releases（`v<上游版本>-psp.1`）中。只有确实合并了新上游稳定标签的运行才会发布 Release；手动 `force_build` 仅验证构建。上游继承的多平台发布工作流已在本仓库禁用。
+APK 同时出现在该次 Actions 运行的 Artifacts（`kazumi-psp-<上游版本>-arm64`）和本仓库 Releases（`v<上游版本>-psp.1`）中。只有确实合并了新上游稳定标签，或推送了 `PSP_REVISION` 修订提交的运行才会发布 Release；手动 `force_build` 仅验证构建。上游继承的多平台发布工作流已在本仓库禁用。
 
 工作流目前固定使用已经通过实际构建验证的 Flutter `3.50.3`。上游 `pubspec.yaml` 的 `flutter_native_splash` 在本分支的 Android 构建中不参与运行时，但它的开发插件会在 CI 发布构建里被误注册，因此本分支移除了这个开发依赖。以后升级 Flutter 或上游调整这些依赖时，需要重新跑一次带 `force_build` 的手动构建验证。
 
-应用内更新只读取本仓库的 GitHub Releases `latest`。自动合并上游新版本时构建命令传入 `--dart-define=FORK_REVISION=1`，与自动发布标签 `v<上游版本>-psp.1` 对应；同一上游版本的后续热修可手动构建并依次发布 `-psp.2`、`-psp.3`，源码默认修订号当前为 `2`（对应 `v2.5.1-psp.2`）。
+应用内更新只读取本仓库的 GitHub Releases `latest`。构建修订号必须和 Release 标签里的 `-psp.N` 一致：自动合并新上游版本固定使用 `1`（`v<上游版本>-psp.1`）；同一上游版本的修复版把根目录 `PSP_REVISION` 改为新的数字并推送到 `kazumi-psp` 分支，工作流会用该数字同时作为 `--dart-define=FORK_REVISION` 和 Release 标签发布。当前 `PSP_REVISION` 为 `3`，源码默认修订号也是 `3`（对应 `v2.5.1-psp.3`）。
 
 ### 自动构建签名
 

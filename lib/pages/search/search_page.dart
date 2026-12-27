@@ -312,6 +312,20 @@ class _SearchPageState extends State<SearchPage> {
       )),
       if (busy && allItems.isEmpty)
         const SliverToBoxAdapter(child: _SearchLoadingState())
+      else if (allItems.isEmpty && failed)
+        SliverToBoxAdapter(
+          child: GeneralEmptyState(
+            icon: Icons.cloud_off_rounded,
+            title: '搜索失败，请检查网络或加速设置后重试',
+            actions: [
+              StateActionButton.tonal(
+                onPressed: () => _submit(_submittedQuery!),
+                icon: Icons.refresh_rounded,
+                text: '重试',
+              ),
+            ],
+          ),
+        )
       else if (allItems.isEmpty)
         const SliverToBoxAdapter(
           child: GeneralEmptyState(

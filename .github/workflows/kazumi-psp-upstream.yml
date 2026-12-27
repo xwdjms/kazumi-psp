@@ -4,6 +4,11 @@ on:
   schedule:
     # Daily at 03:17 UTC (11:17 Beijing time).
     - cron: "17 3 * * *"
+  push:
+    branches:
+      - kazumi-psp
+    paths:
+      - PSP_REVISION
   workflow_dispatch:
     inputs:
       force_build:
@@ -11,6 +16,11 @@ on:
         required: false
         default: false
         type: boolean
+      fork_revision:
+        description: "PSP revision for a forced build (matches vX.Y.Z-psp.N)"
+        required: false
+        default: "1"
+        type: string
 
 permissions:
   contents: write
@@ -32,8 +42,36 @@ jobs:
       - name: Merge the latest upstream stable tag
         id: upstream
         shell: bash
+        env:
+          DISPATCH_FORK_REVISION: ${{ inputs.fork_revision }}
         run: |
           set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            latest="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n 1 | cut -d+ -f1)"
+            revision="$(tr -d '[:space:]' < PSP_REVISION)"
+            case "$revision" in
+              ''|*[!0-9]*) echo "::error::PSP_REVISION must be a positive integer" >&2; exit 1 ;;
+            esac
+            if [ "$revision" -lt 1 ]; then
+              echo "::error::PSP_REVISION must be at least 1" >&2
+              exit 1
+            fi
+            echo "latest=$latest" >> "$GITHUB_OUTPUT"
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+            echo "merge_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "fork_revision=$revision" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          revision="$(printf '%s' "${DISPATCH_FORK_REVISION:-1}" | tr -d '[:space:]')"
+          case "$revision" in
+            ''|*[!0-9]*) echo "::error::fork_revision must be a positive integer" >&2; exit 1 ;;
+          esac
+          if [ "$revision" -lt 1 ]; then
+            echo "::error::fork_revision must be at least 1" >&2
+            exit 1
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/Predidit/Kazumi.git
@@ -49,6 +87,7 @@ jobs:
           if git merge-base --is-ancestor "refs/tags/$latest" HEAD; then
             echo "Upstream $latest is already merged into kazumi-psp"
             echo "updated=false" >> "$GITHUB_OUTPUT"
+            echo "fork_revision=$revision" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -60,6 +99,7 @@ jobs:
           fi
           echo "updated=true" >> "$GITHUB_OUTPUT"
           echo "merge_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "fork_revision=1" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 21
         if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
@@ -105,7 +145,8 @@ jobs:
           KAZUMI_PSP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KAZUMI_PSP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KAZUMI_PSP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: flutter build apk --release --target-platform android-arm64 --no-pub --dart-define=FORK_REVISION=1
+          FORK_REVISION: ${{ steps.upstream.outputs.fork_revision }}
+        run: flutter build apk --release --target-platform android-arm64 --no-pub --dart-define=FORK_REVISION="${FORK_REVISION}"
 
       - name: Name the APK
         if: steps.upstream.outputs.updated == 'true' || inputs.force_build == true
@@ -131,7 +172,7 @@ jobs:
           if-no-files-found: error
 
       - name: Push the verified upstream merge
-        if: steps.upstream.outputs.updated == 'true'
+        if: steps.upstream.outputs.updated == 'true' && github.event_name != 'push'
         shell: bash
         run: git push origin HEAD:kazumi-psp
 
@@ -140,10 +181,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          FORK_REVISION: ${{ steps.upstream.outputs.fork_revision }}
         run: |
           set -euo pipefail
           latest="${{ steps.upstream.outputs.latest }}"
-          tag="v${latest}-psp.1"
+          tag="v${latest}-psp.${FORK_REVISION}"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::error::Release $tag already exists; refusing to overwrite it"
             exit 1
@@ -151,5 +193,5 @@ jobs:
           gh release create "$tag" dist/*.apk dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "${{ steps.upstream.outputs.merge_sha }}" \
-            --title "kazumi-psp ${latest}" \
-            --notes "基于上游 Kazumi ${latest} 自动同步构建的 PICO 平板展开版。包含详情页直接选源选集并调用外部播放器的改动，默认使用 PICO 系统播放器。安装包面向 Android arm64；校验值见 SHA256SUMS.txt。对应源码为本仓库 kazumi-psp 分支的合并提交。"
+            --title "kazumi-psp ${latest} · psp.${FORK_REVISION}" \
+            --notes "基于上游 Kazumi ${latest} 的 PICO 平板展开定制版（修订 ${FORK_REVISION}）。包含详情页直接选源选集并调用外部播放器的改动，默认使用 PICO 系统播放器。安装包面向 Android arm64；校验值见 SHA256SUMS.txt。对应源码为本仓库 kazumi-psp 分支的构建提交。"

@@ -127,8 +127,7 @@ abstract class _SearchPageController with Store {
       }
     } while (hasMoreSearchResults && pagesFetched < _maxPagesPerSearch);
     isLoading = false;
-    isTimeOut =
-        bangumiList.isEmpty && (pagesFetched == 0 || !hasMoreSearchResults);
+    isTimeOut = bangumiList.isEmpty && pagesFetched == 0;
   }
 
   @action

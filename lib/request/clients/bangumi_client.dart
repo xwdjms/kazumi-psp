@@ -11,6 +11,12 @@ import 'package:kazumi/utils/bangumi_mirror_credentials.dart';
 import 'package:kazumi/utils/constants.dart';
 import 'package:kazumi/utils/crypto.dart';
 
+bool get _hasBangumiMirrorCredentials {
+  final credentials = bangumiMirrorCredentials;
+  return (credentials['id'] ?? '').trim().isNotEmpty &&
+      (credentials['value'] ?? '').trim().isNotEmpty;
+}
+
 class BangumiClient {
   BangumiClient._();
 
@@ -56,7 +62,15 @@ class BangumiClient {
     CancelToken? cancelToken,
   }) async {
     final uri = Uri.parse(url);
-    final route = _route(uri, requiresAuth);
+    var route = _route(uri, requiresAuth);
+    // Fork builds do not ship upstream's private mirror signing credentials.
+    // Protected mirror routes therefore use the official API over ECH rather
+    // than sending an unsigned request that the mirror rejects with 401.
+    if (route == BangumiAcceleration.mirror &&
+        _isProtectedMirrorPath(method, uri.path) &&
+        !_hasBangumiMirrorCredentials) {
+      route = BangumiAcceleration.ech;
+    }
     try {
       final response = await DioFactory.bangumiDio.request(
         route == BangumiAcceleration.mirror
